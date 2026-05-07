@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Station 45</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --bg2: #141414;
+    --bg3: #1a1a1a;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #f0ede8;
+    --muted: #888;
+    --accent: #c8b49a;
+    --accent2: #7a9e8e;
+    --tag-bg: rgba(200,180,154,0.1);
+    --modal-bg: rgba(0,0,0,0.85);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 64px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,13,13,0.92);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 0.2rem;
+    list-style: none;
+  }
+
+  .nav-links button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 4px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-links button:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .nav-links button.active { color: var(--accent); }
+
+  .nav-add {
+    background: var(--accent) !important;
+    color: #1a1410 !important;
+    font-weight: 500 !important;
+    border-radius: 4px !important;
+  }
+  .nav-add:hover { opacity: 0.85; background: var(--accent) !important; }
+
+  /* PAGES */
+  .page { display: none; padding-top: 64px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero {
+    padding: 7rem 2.5rem 5rem;
+    max-width: 860px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 em { color: var(--accent); font-style: italic; }
+
+  .hero-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 480px;
+    margin: 0 auto 3rem;
+    font-weight: 300;
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    display: block;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+    display: block;
+  }
+
+  /* SECTION */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 2.5rem 5rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .section-count {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* GRID */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5px;
+  }
+
+  .memory-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.25s, transform 0.25s;
+    position: relative;
+    aspect-ratio: 4/3;
+  }
+  .memory-card:hover { border-color: var(--border-hover); z-index: 2; transform: scale(1.015); }
+
+  .memory-card-media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .memory-card-video-wrap {
+    width: 100%; height: 100%;
+    position: relative;
+    background: var(--bg3);
+  }
+  .memory-card-video-wrap video {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .play-badge {
+    position: absolute;
+    bottom: 10px; right: 10px;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  .memory-card-placeholder {
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg3);
+    color: var(--muted);
+    gap: 8px;
+    font-size: 13px;
+  }
+  .memory-card-placeholder svg { opacity: 0.3; }
+
+  .memory-card-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 2rem 1rem 1rem;
+    background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+  }
+  .memory-card:hover .memory-card-overlay { transform: translateY(0); }
+
+  .memory-card-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+  .memory-card-date {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.06em;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--accent);
+    background: var(--tag-bg);
+    margin-right: 4px;
+    margin-bottom: 4px;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 5rem 2rem;
+    color: var(--muted);
+    grid-column: 1/-1;
+  }
+  .empty-state p { font-size: 13px; margin-top: 8px; }
+
+  /* MODAL */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--modal-bg);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border-hover);
+    border-radius: 6px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 2rem;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 3px;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  .modal h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 1.25rem; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="file"],
+  textarea,
+  select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+  input[type="text"]:focus,
+  input[type="date"]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--accent);
+  }
+  textarea { resize: vertical; min-height: 90px; }
+  select { cursor: pointer; }
+  input[type="date"] { color-scheme: dark; }
+  input[type="file"] { cursor: pointer; color: var(--muted); }
+  input[type="file"]::file-selector-button {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-size: 12px;
+    padding: 4px 10px;
+    margin-right: 10px;
+    cursor: pointer;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 10px 22px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #1a1410;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border-hover); }
+
+  .form-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.75rem; }
+
+  /* MEDIA PREVIEW IN MODAL */
+  .media-preview-wrap {
+    margin-top: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    display: none;
+    background: var(--bg);
+  }
+  .media-preview-wrap img,
+  .media-preview-wrap video {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* VIEW MODAL */
+  .view-modal-media {
+    width: 100%;
+    max-height: 360px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: 1.25rem;
+    display: block;
+  }
+  .view-modal-media-video {
+    width: 100%;
+    border-radius: 4px;
+    margin-bottom: 1.25rem;
+    display: block;
+    background: #000;
+  }
+  .view-meta {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .view-description {
+    color: rgba(240,237,232,0.75);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.75;
+  }
+  .view-delete {
+    background: none;
+    border: 1px solid rgba(200,80,80,0.3);
+    color: rgba(200,80,80,0.7);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-top: 1.5rem;
+    transition: all 0.2s;
+  }
+  .view-delete:hover { border-color: rgba(200,80,80,0.7); color: rgb(200,80,80); }
+
+  /* BIRTHDAYS PAGE */
+  .bday-intro {
+    max-width: 640px;
+    margin-bottom: 3rem;
+  }
+  .bday-intro p {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+    margin-top: 0.5rem;
+  }
+
+  .bday-upcoming {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+    margin-bottom: 3rem;
+  }
+  .bday-upcoming-title {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+  .bday-upcoming-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .bday-upcoming-item:last-child { border-bottom: none; }
+  .bday-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: #1a1410;
+    flex-shrink: 0;
+  }
+  .bday-info { flex: 1; }
+  .bday-name { font-size: 14px; font-weight: 500; }
+  .bday-date-str { font-size: 12px; color: var(--muted); }
+  .bday-days-left {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    text-align: right;
+  }
+
+  .bday-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+  .bday-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem;
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+  .bday-card:hover { border-color: var(--border-hover); }
+  .bday-card-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .bday-card-name { font-size: 15px; font-weight: 500; }
+  .bday-card-bd { font-size: 12px; color: var(--muted); }
+  .bday-card-note { font-size: 13px; color: rgba(240,237,232,0.6); font-weight: 300; line-height: 1.5; }
+  .bday-card-actions { margin-top: 1rem; display: flex; gap: 0.5rem; }
+  .bday-delete {
+    background: none;
+    border: 1px solid rgba(200,80,80,0.25);
+    color: rgba(200,80,80,0.6);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .bday-delete:hover { border-color: rgba(200,80,80,0.6); color: rgb(200,80,80); }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .filter-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 14px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { color: var(--text); border-color: var(--border-hover); }
+  .filter-btn.active { color: var(--accent); border-color: var(--accent); }
+
+  /* ABOUT */
+  .about-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 5rem 2.5rem;
+    text-align: center;
+  }
+  .about-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+  .about-logo span { color: var(--accent); }
+  .about-tagline {
+    font-size: 1rem;
+    color: var(--muted);
+    font-weight: 300;
+    font-style: italic;
+    font-family: 'DM Serif Display', serif;
+    margin-bottom: 2.5rem;
+  }
+  .about-text {
+    font-size: 14px;
+    color: rgba(240,237,232,0.6);
+    line-height: 1.9;
+    font-weight: 300;
+    margin-bottom: 3rem;
+  }
+  .about-divider {
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+    margin: 2rem auto;
+    opacity: 0.5;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: var(--accent);
+    color: #1a1410;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    z-index: 9000;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 600px) {
+    nav { padding: 0 1.25rem; }
+    .hero { padding: 4rem 1.25rem 3rem; }
+    .hero h1 { font-size: 2.8rem; }
+    .section { padding: 2rem 1.25rem 4rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+    .memory-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">Station <span>45</span></div>
+  <ul class="nav-links">
+    <li><button onclick="showPage('home')" id="nav-home" class="active">Home</button></li>
+    <li><button onclick="showPage('memories')" id="nav-memories">Memories</button></li>
+    <li><button onclick="showPage('birthdays')" id="nav-birthdays">Birthdays</button></li>
+    <li><button onclick="showPage('about')" id="nav-about">About</button></li>
+    <li><button class="nav-add" onclick="openAddModal()">+ Add Memory</button></li>
+  </ul>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <p class="hero-eyebrow">A private archive for the ones who matter</p>
+    <h1>Where <em>our stories</em> live forever.</h1>
+    <p class="hero-sub">Station 45 is your shared space to collect photos, videos, and moments with your crew — no feeds, no noise, just memory.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="openAddModal()">Add a Memory</button>
+      <button class="btn btn-ghost" onclick="showPage('memories')">Browse All →</button>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <span class="stat-num" id="stat-memories">0</span>
+        <span class="stat-label">Memories</span>
+      </div>
+      <div>
+        <span class="stat-num" id="stat-photos">0</span>
+        <span class="stat-label">Photos</span>
+      </div>
+      <div>
+        <span class="stat-num" id="stat-videos">0</span>
+        <span class="stat-label">Videos</span>
+      </div>
+      <div>
+        <span class="stat-num" id="stat-bdays">0</span>
+        <span class="stat-label">Birthdays</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT MEMORIES ON HOME -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Recent</span>
+      <button class="btn btn-ghost" style="padding:6px 14px;font-size:12px" onclick="showPage('memories')">View all →</button>
+    </div>
+    <div class="memory-grid" id="home-grid">
+      <div class="empty-state">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="margin:0 auto 8px;display:block;opacity:0.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <p>No memories yet. Add your first one!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMORIES PAGE -->
+<div class="page" id="page-memories">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">All Memories</span>
+      <span class="section-count" id="memories-count">0 memories</span>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterMemories('all', this)">All</button>
+      <button class="filter-btn" onclick="filterMemories('photo', this)">Photos</button>
+      <button class="filter-btn" onclick="filterMemories('video', this)">Videos</button>
+      <button class="filter-btn" onclick="filterMemories('hangout', this)">Hangouts</button>
+      <button class="filter-btn" onclick="filterMemories('travel', this)">Travel</button>
+      <button class="filter-btn" onclick="filterMemories('celebration', this)">Celebrations</button>
+    </div>
+    <div class="memory-grid" id="memories-grid">
+      <div class="empty-state">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="margin:0 auto 8px;display:block;opacity:0.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <p>No memories yet. Add your first one!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BIRTHDAYS PAGE -->
+<div class="page" id="page-birthdays">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Birthdays & Occasions</span>
+      <button class="btn btn-primary" style="font-size:12px;padding:7px 16px" onclick="openBdayModal()">+ Add</button>
+    </div>
+
+    <div id="upcoming-section" style="display:none">
+      <div class="bday-upcoming">
+        <p class="bday-upcoming-title">Coming up</p>
+        <div id="upcoming-list"></div>
+      </div>
+    </div>
+
+    <div class="bday-grid" id="bday-grid">
+      <div class="empty-state" style="grid-column:1/-1">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="margin:0 auto 8px;display:block;opacity:0.3"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+        <p>No birthdays added yet.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div class="page" id="page-about">
+  <div class="about-wrap">
+    <div class="about-logo">Station <span>45</span></div>
+    <p class="about-tagline">"Every moment worth keeping."</p>
+    <div class="about-divider"></div>
+    <p class="about-text">
+      Station 45 was built for a group of friends who wanted somewhere real to keep their memories — not lost in an algorithm, not buried in a group chat. Just collected, quietly, the way good things deserve to be.
+    </p>
+    <p class="about-text">
+      Upload photos and videos, mark birthdays, tag moments. It all lives here, for whenever you need to remember something beautiful.
+    </p>
+    <div class="about-divider"></div>
+    <p style="font-size:12px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase">Made with care. For the crew.</p>
+  </div>
+</div>
+
+<!-- ADD MEMORY MODAL -->
+<div class="modal-backdrop" id="add-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('add-modal')">✕</button>
+    <h2>New Memory</h2>
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="m-title" placeholder="What was this moment?">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="m-date">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="m-category">
+          <option value="hangout">Hangout</option>
+          <option value="travel">Travel</option>
+          <option value="celebration">Celebration</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="m-desc" placeholder="Tell the story..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Photo or Video</label>
+      <input type="file" id="m-file" accept="image/*,video/*" onchange="previewFile()">
+      <div class="media-preview-wrap" id="media-preview"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('add-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMemory()">Save Memory</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW MEMORY MODAL -->
+<div class="modal-backdrop" id="view-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('view-modal')">✕</button>
+    <div id="view-media-container"></div>
+    <div class="view-meta">
+      <span id="view-date"></span>
+      <span id="view-category"></span>
+    </div>
+    <h2 id="view-title" style="font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:0.75rem;"></h2>
+    <p class="view-description" id="view-desc"></p>
+    <button class="view-delete" id="view-delete-btn">Delete memory</button>
+  </div>
+</div>
+
+<!-- ADD BIRTHDAY MODAL -->
+<div class="modal-backdrop" id="bday-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('bday-modal')">✕</button>
+    <h2>Birthday / Occasion</h2>
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="b-name" placeholder="Friend's name">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="b-date">
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="b-type">
+          <option value="Birthday">Birthday</option>
+          <option value="Anniversary">Anniversary</option>
+          <option value="Occasion">Special Occasion</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Note (optional)</label>
+      <textarea id="b-note" placeholder="Anything special to remember..." style="min-height:70px"></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('bday-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBday()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let memories = JSON.parse(localStorage.getItem('s45_memories') || '[]');
+  let birthdays = JSON.parse(localStorage.getItem('s45_birthdays') || '[]');
+  let currentFilter = 'all';
+  let viewingId = null;
+
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.getElementById('nav-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+    if (name === 'home') renderHome();
+    if (name === 'memories') renderMemories();
+    if (name === 'birthdays') renderBirthdays();
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function openAddModal() {
+    document.getElementById('m-title').value = '';
+    document.getElementById('m-date').value = '';
+    document.getElementById('m-desc').value = '';
+    document.getElementById('m-file').value = '';
+    document.getElementById('m-category').value = 'hangout';
+    document.getElementById('media-preview').style.display = 'none';
+    document.getElementById('media-preview').innerHTML = '';
+    openModal('add-modal');
+  }
+  function openBdayModal() {
+    document.getElementById('b-name').value = '';
+    document.getElementById('b-date').value = '';
+    document.getElementById('b-note').value = '';
+    document.getElementById('b-type').value = 'Birthday';
+    openModal('bday-modal');
+  }
+
+  function previewFile() {
+    const file = document.getElementById('m-file').files[0];
+    const wrap = document.getElementById('media-preview');
+    if (!file) { wrap.style.display = 'none'; return; }
+    const url = URL.createObjectURL(file);
+    wrap.style.display = 'block';
+    if (file.type.startsWith('image/')) {
+      wrap.innerHTML = `<img src="${url}" alt="preview">`;
+    } else if (file.type.startsWith('video/')) {
+      wrap.innerHTML = `<video src="${url}" controls></video>`;
+    }
+  }
+
+  function saveMemory() {
+    const title = document.getElementById('m-title').value.trim();
+    const date = document.getElementById('m-date').value;
+    const desc = document.getElementById('m-desc').value.trim();
+    const cat = document.getElementById('m-category').value;
+    const file = document.getElementById('m-file').files[0];
+    if (!title) { showToast('Please enter a title'); return; }
+
+    const save = (mediaData, mediaType) => {
+      const mem = {
+        id: Date.now(),
+        title, date, desc, cat,
+        mediaData: mediaData || null,
+        mediaType: mediaType || null
+      };
+      memories.unshift(mem);
+      saveData();
+      closeModal('add-modal');
+      renderHome();
+      renderMemories();
+      showToast('Memory saved ✓');
+    };
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = e => save(e.target.result, file.type);
+      reader.readAsDataURL(file);
+    } else {
+      save(null, null);
+    }
+  }
+
+  function saveBday() {
+    const name = document.getElementById('b-name').value.trim();
+    const date = document.getElementById('b-date').value;
+    const note = document.getElementById('b-note').value.trim();
+    const type = document.getElementById('b-type').value;
+    if (!name || !date) { showToast('Name and date are required'); return; }
+    birthdays.push({ id: Date.now(), name, date, note, type });
+    saveData();
+    closeModal('bday-modal');
+    renderBirthdays();
+    showToast('Added ✓');
+  }
+
+  function saveData() {
+    // Store only metadata + small media; skip large files from stats
+    try { localStorage.setItem('s45_memories', JSON.stringify(memories)); } catch(e) {}
+    try { localStorage.setItem('s45_birthdays', JSON.stringify(birthdays)); } catch(e) {}
+    updateStats();
+  }
+
+  function updateStats() {
+    document.getElementById('stat-memories').textContent = memories.length;
+    document.getElementById('stat-photos').textContent = memories.filter(m => m.mediaType && m.mediaType.startsWith('image')).length;
+    document.getElementById('stat-videos').textContent = memories.filter(m => m.mediaType && m.mediaType.startsWith('video')).length;
+    document.getElementById('stat-bdays').textContent = birthdays.length;
+  }
+
+  function renderGrid(container, items) {
+    if (!items.length) {
+      container.innerHTML = `<div class="empty-state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="margin:0 auto 8px;display:block;opacity:0.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><p>Nothing here yet.</p></div>`;
+      return;
+    }
+    container.innerHTML = items.map(m => {
+      let mediaHtml = '';
+      if (m.mediaData && m.mediaType && m.mediaType.startsWith('image/')) {
+        mediaHtml = `<img class="memory-card-media" src="${m.mediaData}" alt="${m.title}" loading="lazy">`;
+      } else if (m.mediaData && m.mediaType && m.mediaType.startsWith('video/')) {
+        mediaHtml = `<div class="memory-card-video-wrap"><video src="${m.mediaData}" muted preload="metadata"></video><span class="play-badge">▶ Video</span></div>`;
+      } else {
+        mediaHtml = `<div class="memory-card-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>${m.cat}</span></div>`;
+      }
+      const dateStr = m.date ? new Date(m.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+      return `<div class="memory-card" onclick="viewMemory(${m.id})">
+        ${mediaHtml}
+        <div class="memory-card-overlay">
+          <div class="memory-card-title">${m.title}</div>
+          <div class="memory-card-date">${dateStr}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderHome() {
+    renderGrid(document.getElementById('home-grid'), memories.slice(0, 6));
+    updateStats();
+  }
+
+  function renderMemories() {
+    const filtered = currentFilter === 'all' ? memories
+      : currentFilter === 'photo' ? memories.filter(m => m.mediaType && m.mediaType.startsWith('image'))
+      : currentFilter === 'video' ? memories.filter(m => m.mediaType && m.mediaType.startsWith('video'))
+      : memories.filter(m => m.cat === currentFilter);
+    renderGrid(document.getElementById('memories-grid'), filtered);
+    const count = filtered.length;
+    document.getElementById('memories-count').textContent = count + ' ' + (count === 1 ? 'memory' : 'memories');
+  }
+
+  function filterMemories(type, btn) {
+    currentFilter = type;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMemories();
+  }
+
+  function viewMemory(id) {
+    const m = memories.find(x => x.id === id);
+    if (!m) return;
+    viewingId = id;
+    const mc = document.getElementById('view-media-container');
+    if (m.mediaData && m.mediaType && m.mediaType.startsWith('image/')) {
+      mc.innerHTML = `<img class="view-modal-media" src="${m.mediaData}" alt="${m.title}">`;
+    } else if (m.mediaData && m.mediaType && m.mediaType.startsWith('video/')) {
+      mc.innerHTML = `<video class="view-modal-media-video" src="${m.mediaData}" controls></video>`;
+    } else {
+      mc.innerHTML = '';
+    }
+    const dateStr = m.date ? new Date(m.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'No date';
+    document.getElementById('view-date').textContent = dateStr;
+    document.getElementById('view-category').textContent = m.cat;
+    document.getElementById('view-title').textContent = m.title;
+    document.getElementById('view-desc').textContent = m.desc || 'No description added.';
+    document.getElementById('view-delete-btn').onclick = () => deleteMemory(id);
+    openModal('view-modal');
+  }
+
+  function deleteMemory(id) {
+    if (!confirm('Delete this memory?')) return;
+    memories = memories.filter(m => m.id !== id);
+    saveData();
+    closeModal('view-modal');
+    renderHome();
+    renderMemories();
+    showToast('Memory deleted');
+  }
+
+  function renderBirthdays() {
+    const grid = document.getElementById('bday-grid');
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    const withDays = birthdays.map(b => {
+      const d = new Date(b.date + 'T00:00:00');
+      const next = new Date(today.getFullYear(), d.getMonth(), d.getDate());
+      if (next < today) next.setFullYear(today.getFullYear() + 1);
+      const diff = Math.round((next - today) / 86400000);
+      return { ...b, daysLeft: diff, dateObj: d };
+    }).sort((a, b) => a.daysLeft - b.daysLeft);
+
+    const upcoming = withDays.filter(b => b.daysLeft <= 30);
+    const upcomingSection = document.getElementById('upcoming-section');
+    const upcomingList = document.getElementById('upcoming-list');
+
+    if (upcoming.length) {
+      upcomingSection.style.display = 'block';
+      upcomingList.innerHTML = upcoming.map(b => {
+        const dateStr = new Date(b.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+        const initials = b.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        const label = b.daysLeft === 0 ? 'Today! 🎉' : `${b.daysLeft}d away`;
+        return `<div class="bday-upcoming-item">
+          <div class="bday-avatar">${initials}</div>
+          <div class="bday-info">
+            <div class="bday-name">${b.name}</div>
+            <div class="bday-date-str">${b.type} · ${dateStr}</div>
+          </div>
+          <div class="bday-days-left">${label}</div>
+        </div>`;
+      }).join('');
+    } else {
+      upcomingSection.style.display = 'none';
+    }
+
+    if (!withDays.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="margin:0 auto 8px;display:block;opacity:0.3"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg><p>No birthdays added yet.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = withDays.map(b => {
+      const dateStr = new Date(b.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      const initials = b.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      return `<div class="bday-card">
+        <div class="bday-card-top">
+          <div class="bday-avatar" style="width:36px;height:36px;font-size:13px">${initials}</div>
+          <div>
+            <div class="bday-card-name">${b.name}</div>
+            <div class="bday-card-bd">${b.type} · ${dateStr}</div>
+          </div>
+        </div>
+        ${b.note ? `<p class="bday-card-note">${b.note}</p>` : ''}
+        <div class="bday-card-actions">
+          <span style="font-size:11px;color:var(--accent);letter-spacing:0.06em">${b.daysLeft === 0 ? '🎉 Today!' : b.daysLeft + ' days'}</span>
+          <button class="bday-delete" onclick="deleteBday(${b.id})">Delete</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function deleteBday(id) {
+    if (!confirm('Remove this entry?')) return;
+    birthdays = birthdays.filter(b => b.id !== id);
+    saveData();
+    renderBirthdays();
+    showToast('Removed');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  document.querySelectorAll('.modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', e => { if (e.target === bd) closeModal(bd.id); });
+  });
+
+  // Init
+  renderHome();
+  updateStats();
+</script>
+</body>
+</html>
